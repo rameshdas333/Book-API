@@ -1,11 +1,15 @@
+
+
 from django.shortcuts import render
-from rest_framework import viewsets
+from rest_framework import viewsets, filters
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.generics import ListCreateAPIView,RetrieveAPIView
 from .models import Book, Author, Category
 from .serializers import BookSerializer, AuthorSerializer, CategorySerializer
+from rest_framework.permissions import AllowAny
+from django_filters.rest_framework import DjangoFilterBackend
 
 # Create your views here.
 # def index(request):
@@ -36,11 +40,18 @@ from .serializers import BookSerializer, AuthorSerializer, CategorySerializer
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    permission_classes = [AllowAny]
 
 class AuthorViewSet(viewsets.ModelViewSet):
     queryset = Author.objects.all()
-    serializer_class = AuthorSerializer     
+    serializer_class = AuthorSerializer
+    permission_classes = [AllowAny]     
 
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.all()
     serializer_class = BookSerializer
+    permission_classes = [AllowAny] 
+    filter_backends = [DjangoFilterBackend,filters.SearchFilter,filters.OrderingFilter]
+    filterset_fields = ['category','language','title','author']  # Filter by title, author name, and category name
+    search_fields = ['title','author__name','category__name']  # Search by title, author name, and category name
+    ordering = ['-id']  # Order by ID in descending order
